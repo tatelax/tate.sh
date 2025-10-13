@@ -24,13 +24,13 @@ jobs:
       - name: Build site
         run: npm run build
       
-      - name: Deploy to TrueNAS via Cloudflare Tunnel
+      - name: Deploy to TrueNAS via SFTP
         uses: wlixcc/SFTP-Deploy-Action@v1.2.4
         with:
           username: ${{ secrets.DEPLOY_USER }}
           server: ${{ secrets.DEPLOY_HOST }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
+          ssh_private_key: ${{ secrets.DEPLOY_SSH_KEY }}
           local_path: './out/*'
-          remote_path: './'
+          remote_path: '/mnt/Media/Caddy/sites/tate.sh/'
           sftp_only: true
           delete_remote_files: true
