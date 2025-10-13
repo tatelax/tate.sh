@@ -1,0 +1,36 @@
+name: Build and Deploy to TrueNAS
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: npm install
+      
+      - name: Build site
+        run: npm run build
+      
+      - name: Deploy to TrueNAS via Cloudflare Tunnel
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
+        with:
+          username: ${{ secrets.DEPLOY_USER }}
+          server: ${{ secrets.DEPLOY_HOST }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          local_path: './out/*'
+          remote_path: './'
+          sftp_only: true
+          delete_remote_files: true
